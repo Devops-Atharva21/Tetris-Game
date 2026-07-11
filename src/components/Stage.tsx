@@ -4,17 +4,18 @@ import { StageState } from '../types';
 
 interface StageProps {
   stage: StageState;
+  isBackground?: boolean;
 }
 
-const Stage: React.FC<StageProps> = ({ stage }) => {
+const Stage: React.FC<StageProps> = ({ stage, isBackground }) => {
   return (
     <div
-      className="grid bg-zinc-900 border-4 border-zinc-800 rounded-sm shadow-2xl shadow-indigo-900/20 p-1 gap-[1px]"
+      className={`grid bg-zinc-900 rounded-sm p-1 gap-[1px] ${isBackground ? 'border-0' : 'border-4 border-zinc-800 shadow-2xl shadow-indigo-900/20'}`}
       style={{
         gridTemplateRows: `repeat(${stage.length}, minmax(0, 1fr))`,
         gridTemplateColumns: `repeat(${stage[0].length}, minmax(0, 1fr))`,
         width: '100%',
-        maxWidth: '350px',
+        maxWidth: isBackground ? '600px' : '350px',
         aspectRatio: '10 / 20',
       }}
     >

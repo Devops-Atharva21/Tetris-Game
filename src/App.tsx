@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import Tetris from './components/Tetris';
+import VsGame from './components/VsGame';
 import Settings from './components/Settings';
 import Leaderboard from './components/Leaderboard';
+import BotTetris from './components/BotTetris';
 import { Controls, ScoreEntry } from './types';
-import { Gamepad2, Trophy, Settings as SettingsIcon } from 'lucide-react';
+import { Gamepad2, Trophy, Settings as SettingsIcon, Cpu } from 'lucide-react';
 
 export default function App() {
-  const [view, setView] = useState<'menu' | 'game' | 'settings' | 'leaderboard'>('menu');
+  const [view, setView] = useState<'menu' | 'game' | 'settings' | 'leaderboard' | 'vs'>('menu');
+  const [vsDifficulty, setVsDifficulty] = useState<'beginner' | 'good' | 'hard'>('beginner');
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('tetris_theme');
     return saved ? saved === 'dark' : true;
@@ -70,9 +73,22 @@ export default function App() {
     }
   };
 
+  const startVsGame = (difficulty: 'beginner' | 'good' | 'hard') => {
+    setVsDifficulty(difficulty);
+    setView('vs');
+  };
+
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 transition-colors duration-200 p-4 sm:p-8 flex items-center justify-center font-sans">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 transition-colors duration-200 p-4 sm:p-8 flex items-center justify-center font-sans relative overflow-hidden">
       
+      {view === 'menu' && (
+        <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-100">
+          <div className="w-full max-w-[600px] flex items-center justify-center">
+             <BotTetris difficulty="good" isPaused={false} onGameOver={() => {}} isBackground={true} />
+          </div>
+        </div>
+      )}
+
       {/* Game Over Score Submit Modal */}
       {newScore && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -110,7 +126,7 @@ export default function App() {
       )}
 
       {view === 'menu' && (
-        <div className="flex flex-col items-center justify-center gap-10 w-full max-w-md animate-in fade-in zoom-in duration-300">
+        <div className="relative z-10 flex flex-col items-center justify-center gap-10 w-full max-w-2xl animate-in fade-in zoom-in duration-300">
           <div className="flex flex-col items-center gap-4">
             <div className="w-16 h-16 bg-indigo-600 rounded-xl flex items-center justify-center shadow-[0_0_30px_rgba(79,70,229,0.5)] rotate-3">
               <Gamepad2 size={36} className="text-white" />
@@ -123,28 +139,60 @@ export default function App() {
             </p>
           </div>
 
-          <div className="flex flex-col w-full gap-4 mt-4">
-            <button 
-              onClick={() => setView('game')}
-              className="flex items-center justify-center gap-3 w-full px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-lg shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98]"
-            >
-              <Gamepad2 size={24} />
-              Play Now
-            </button>
-            <button 
-              onClick={() => setView('leaderboard')}
-              className="flex items-center justify-center gap-3 w-full px-8 py-4 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 rounded-lg font-bold text-lg transition-all active:scale-[0.98]"
-            >
-              <Trophy size={24} className="text-indigo-400" />
-              Leaderboard
-            </button>
-            <button 
-              onClick={() => setView('settings')}
-              className="flex items-center justify-center gap-3 w-full px-8 py-4 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 rounded-lg font-bold text-lg transition-all active:scale-[0.98]"
-            >
-              <SettingsIcon size={24} className="text-zinc-400" />
-              Settings
-            </button>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mt-4">
+            <div className="flex flex-col gap-4">
+              <h2 className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Classic Mode</h2>
+              <button 
+                onClick={() => setView('game')}
+                className="flex items-center justify-center gap-3 w-full px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-lg shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98]"
+              >
+                <Gamepad2 size={24} />
+                Solo Play
+              </button>
+            </div>
+            <div className="flex flex-col gap-4">
+              <h2 className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Vs Computer</h2>
+              <div className="flex gap-2">
+                <button 
+                  onClick={() => startVsGame('beginner')}
+                  className="flex-1 flex flex-col items-center justify-center gap-1 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 rounded-lg font-bold transition-all active:scale-[0.98]"
+                >
+                  <Cpu size={20} className="text-emerald-400" />
+                  <span className="text-xs">Beginner</span>
+                </button>
+                <button 
+                  onClick={() => startVsGame('good')}
+                  className="flex-1 flex flex-col items-center justify-center gap-1 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 rounded-lg font-bold transition-all active:scale-[0.98]"
+                >
+                  <Cpu size={20} className="text-yellow-400" />
+                  <span className="text-xs">Good</span>
+                </button>
+                <button 
+                  onClick={() => startVsGame('hard')}
+                  className="flex-1 flex flex-col items-center justify-center gap-1 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 rounded-lg font-bold transition-all active:scale-[0.98]"
+                >
+                  <Cpu size={20} className="text-red-400" />
+                  <span className="text-xs">Hard</span>
+                </button>
+              </div>
+            </div>
+            
+            <div className="flex gap-4 md:col-span-2 pt-4 border-t border-zinc-800">
+              <button 
+                onClick={() => setView('leaderboard')}
+                className="flex-1 flex items-center justify-center gap-3 px-8 py-4 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 rounded-lg font-bold text-lg transition-all active:scale-[0.98]"
+              >
+                <Trophy size={24} className="text-indigo-400" />
+                Leaderboard
+              </button>
+              <button 
+                onClick={() => setView('settings')}
+                className="flex-1 flex items-center justify-center gap-3 px-8 py-4 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 rounded-lg font-bold text-lg transition-all active:scale-[0.98]"
+              >
+                <SettingsIcon size={24} className="text-zinc-400" />
+                Settings
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -154,6 +202,16 @@ export default function App() {
           <Tetris 
             controls={controls} 
             onGameOver={handleGameOver}
+            onExit={() => setView('menu')}
+          />
+        </div>
+      )}
+
+      {view === 'vs' && (
+        <div className="w-full animate-in fade-in duration-300">
+          <VsGame 
+            controls={controls} 
+            difficulty={vsDifficulty}
             onExit={() => setView('menu')}
           />
         </div>

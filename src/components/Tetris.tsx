@@ -13,9 +13,11 @@ interface TetrisProps {
   controls: Controls;
   onGameOver: (score: number, level: number) => void;
   onExit: () => void;
+  isVsMode?: boolean;
+  resetTrigger?: number;
 }
 
-const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit }) => {
+const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit, isVsMode, resetTrigger }) => {
   const [dropTime, setDropTime] = useState<number | null>(null);
   const [gameOver, setGameOver] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -31,7 +33,7 @@ const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit }) => {
     }
   };
 
-  const startGame = () => {
+  const startGame = useCallback(() => {
     setStage(createStage());
     setDropTime(1000);
     resetPlayer();
@@ -41,7 +43,13 @@ const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit }) => {
     setLevel(0);
     setIsPaused(false);
     gameAreaRef.current?.focus();
-  };
+  }, [resetPlayer, setLevel, setRows, setScore, setStage]);
+
+  useEffect(() => {
+    if (resetTrigger !== undefined && resetTrigger > 0) {
+      startGame();
+    }
+  }, [resetTrigger, startGame]);
 
   const drop = () => {
     // Increase speed every level
@@ -56,7 +64,11 @@ const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit }) => {
       if (player.pos.y < 1) {
         setGameOver(true);
         setDropTime(null);
-        onGameOver(score, level);
+        if (score > 0) {
+          onGameOver(score, level);
+        } else if (isVsMode) {
+          onGameOver(0, level); // Notify VsGame even if 0
+        }
       }
       updatePlayerPos({ x: 0, y: 0, collided: true });
     }
@@ -141,16 +153,23 @@ const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit }) => {
   
   // Auto-start
   useEffect(() => {
-    startGame();
-  }, []);
+    if (resetTrigger === undefined || resetTrigger === 0) {
+      startGame();
+    }
+  }, [startGame, resetTrigger]);
 
   return (
     <div 
-      className="flex flex-col lg:flex-row gap-6 sm:gap-10 w-full max-w-4xl mx-auto outline-none items-center justify-center lg:items-start" 
+      className={`flex flex-col lg:flex-row gap-6 sm:gap-10 w-full max-w-4xl mx-auto outline-none items-center justify-center lg:items-start ${isVsMode ? 'max-w-none' : ''}`}
       ref={gameAreaRef} 
       tabIndex={0}
     >
-      <div className="flex-1 w-full flex justify-center lg:justify-end relative">
+      <div className={`flex-1 w-full flex justify-center relative ${isVsMode ? '' : 'lg:justify-end'}`}>
+        {isVsMode && (
+           <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-zinc-400 font-bold text-xs uppercase z-10 whitespace-nowrap">
+             Player
+           </div>
+        )}
         <Stage stage={stage} />
         {isPaused && !gameOver && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-xl flex-col gap-4">
@@ -163,9 +182,14 @@ const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit }) => {
              </button>
           </div>
         )}
+        {gameOver && isVsMode && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-red-900/40 backdrop-blur-sm rounded-sm">
+             <div className="text-white text-2xl font-bold tracking-widest uppercase rotate-12 shadow-lg drop-shadow-xl text-red-500">You Died</div>
+          </div>
+        )}
       </div>
 
-      <div className="flex-1 flex flex-col gap-4 w-full max-w-[300px]">
+      <div className={`flex-1 flex flex-col gap-4 w-full ${isVsMode ? 'max-w-[200px]' : 'max-w-[300px]'}`}>
         {gameOver ? (
           <Display gameOver={gameOver} text="Game Over" value="You lost!" />
         ) : (
@@ -177,13 +201,15 @@ const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit }) => {
         )}
 
         <div className="flex flex-col gap-3 mt-4">
-          <button
-            className="flex items-center justify-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold transition-colors shadow-lg shadow-indigo-600/20 active:scale-95"
-            onClick={startGame}
-          >
-            <RotateCcw size={20} />
-            {gameOver ? 'Try Again' : 'Restart Game'}
-          </button>
+          {!isVsMode && (
+            <button
+              className="flex items-center justify-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold transition-colors shadow-lg shadow-indigo-600/20 active:scale-95"
+              onClick={startGame}
+            >
+              <RotateCcw size={20} />
+              {gameOver ? 'Try Again' : 'Restart Game'}
+            </button>
+          )}
           
           <button
             className="flex items-center justify-center gap-2 px-8 py-3 bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg font-bold transition-colors active:scale-95"
@@ -194,18 +220,20 @@ const Tetris: React.FC<TetrisProps> = ({ controls, onGameOver, onExit }) => {
             {isPaused ? 'Resume' : 'Pause'}
           </button>
 
-          <button
-            className="flex items-center justify-center gap-2 px-8 py-3 border border-zinc-700 hover:bg-zinc-800 text-zinc-100 rounded-lg font-bold transition-colors active:scale-95"
-            onClick={() => {
-              if (score > 0 && !gameOver) {
-                onGameOver(score, level);
-              }
-              onExit();
-            }}
-          >
-            <Home size={20} />
-            Main Menu
-          </button>
+          {(!isVsMode || isPaused) && (
+            <button
+              className="flex items-center justify-center gap-2 px-8 py-3 border border-zinc-700 hover:bg-zinc-800 text-zinc-100 rounded-lg font-bold transition-colors active:scale-95"
+              onClick={() => {
+                if (score > 0 && !gameOver) {
+                  onGameOver(score, level);
+                }
+                onExit();
+              }}
+            >
+              <Home size={20} />
+              Main Menu
+            </button>
+          )}
         </div>
       </div>
     </div>

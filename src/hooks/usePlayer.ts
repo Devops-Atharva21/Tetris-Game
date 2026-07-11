@@ -3,7 +3,7 @@ import { randomTetromino, STAGE_WIDTH } from '../lib/constants';
 import { checkCollision } from '../lib/helpers';
 import { PlayerState, StageState, TetrominoType } from '../types';
 
-export const usePlayer = () => {
+export const usePlayer = (randomizeSpawn: boolean = false) => {
   const [player, setPlayer] = useState<PlayerState>({
     pos: { x: 0, y: 0 },
     tetromino: randomTetromino().shape,
@@ -48,12 +48,17 @@ export const usePlayer = () => {
   };
 
   const resetPlayer = useCallback(() => {
+    let randomX = STAGE_WIDTH / 2 - 2;
+    if (randomizeSpawn) {
+      randomX = Math.floor(Math.random() * (STAGE_WIDTH - 4));
+    }
+
     setPlayer({
-      pos: { x: STAGE_WIDTH / 2 - 2, y: 0 },
+      pos: { x: randomX, y: 0 },
       tetromino: randomTetromino().shape,
       collided: false,
     });
-  }, []);
+  }, [randomizeSpawn]);
 
   return { player, updatePlayerPos, resetPlayer, playerRotate, setPlayer };
 };
