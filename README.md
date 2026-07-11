@@ -1,20 +1,57 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Neon Tetris
 
-# Run and deploy your AI Studio app
+A sleek, modern, web-based Tetris clone built with React, TypeScript, and Tailwind CSS. This project features a polished "Neon" dark mode aesthetic, customizable controls, and a persistent local leaderboard.
 
-This contains everything you need to run your app locally.
+## ✨ Features
 
-View your app in AI Studio: https://ai.studio/apps/a6560dbf-f950-4658-8b89-c82d8b372574
+* **Classic Gameplay:** Authentic Tetris mechanics including wall kicks, hard drops, and progressive difficulty.
+* **Modern Aesthetic:** A gorgeous dark-themed UI with neon glowing block effects.
+* **Customizable Controls:** Rebind your keyboard controls easily through the settings menu.
+* **Local Leaderboard:** Saves your highest scores locally so you can compete against yourself.
+* **Pause & Resume:** Never lose your progress if you need to step away.
+* **Fully Responsive:** Playable and optimized for different screen sizes (keyboard required).
+* **Docker Ready:** Includes a multi-stage `Dockerfile` using Nginx for effortless deployment.
 
-## Run Locally
+## 🚀 Tech Stack
 
-**Prerequisites:**  Node.js
+* **Frontend:** React 19, TypeScript, Vite
+* **Styling:** Tailwind CSS (v4)
+* **Icons:** Lucide React
+* **Containerization:** Docker & Nginx
 
+## 🛠️ Quick Start
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### Running Locally (Node.js)
+
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+4. Open `http://localhost:3000` in your browser.
+
+### Running with Docker
+
+1. Build the Docker image:
+   ```bash
+   docker build -t neon-tetris .
+   ```
+2. Run the container:
+   ```bash
+   docker run -p 8080:80 neon-tetris
+   ```
+3. Open `http://localhost:8080` in your browser.
+
+## 🎮 Default Controls
+
+* **Left / Right Arrow:** Move tetromino
+* **Up Arrow:** Rotate
+* **Down Arrow:** Soft Drop
+* **Spacebar:** Hard Drop
+* **Escape:** Pause / Resume
+
+*(All controls can be remapped in the Settings menu)*
